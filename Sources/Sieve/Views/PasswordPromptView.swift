@@ -72,18 +72,16 @@ public struct PasswordPromptView: View {
 
 public struct TemporaryUnlockSheet: View {
     @Bindable var appState: AppState
-    let targetRule: BlockRule?
+    let targetRule: BlockRule
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedDuration: UnlockDuration = .fiveMinutes
-    @State private var unlockAll = false
     @State private var password = ""
     @State private var errorMessage: String?
 
-    public init(appState: AppState, targetRule: BlockRule?) {
+    public init(appState: AppState, targetRule: BlockRule) {
         self.appState = appState
         self.targetRule = targetRule
-        _unlockAll = State(initialValue: targetRule == nil)
     }
 
     public var body: some View {
@@ -92,7 +90,7 @@ public struct TemporaryUnlockSheet: View {
                 Image(systemName: "lock.open")
                     .font(.system(size: 16))
                     .foregroundStyle(SieveTheme.warning)
-                Text(targetRule.map { "\($0.name) を一時解除" } ?? "すべての制限を一時解除")
+                Text("\(targetRule.name) を一時解除")
                     .font(.system(size: 14, weight: .semibold))
                     .lineLimit(1)
             }
@@ -155,11 +153,6 @@ public struct TemporaryUnlockSheet: View {
                 }
             }
 
-            if targetRule != nil {
-                Toggle("すべての制限を一時解除", isOn: $unlockAll)
-                    .font(.system(size: 12))
-            }
-
             if appState.passwordService.hasPassword(for: .unlock) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("一時解除パスワード")
@@ -200,8 +193,7 @@ public struct TemporaryUnlockSheet: View {
                 return
             }
         }
-        let targetId = unlockAll ? nil : targetRule?.id
-        appState.grantTemporaryUnlock(ruleId: targetId, duration: selectedDuration)
+        appState.grantTemporaryUnlock(ruleId: targetRule.id, duration: selectedDuration)
         dismiss()
     }
 }

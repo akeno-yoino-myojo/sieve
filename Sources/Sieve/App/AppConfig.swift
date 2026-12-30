@@ -3,7 +3,7 @@ import Foundation
 public enum AppConfig {
     public static let appName = "Sieve"
     public static let bundleIdentifier = "io.github.akeno-yoino-myojo.sieve"
-    public static let fallbackVersion = "1.0.1"
+    public static let fallbackVersion = "1.0.2"
 
     public static var currentVersion: String {
         if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,

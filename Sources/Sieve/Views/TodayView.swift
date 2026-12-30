@@ -37,34 +37,18 @@ public struct TodayView: View {
                         .foregroundStyle(SieveTheme.textPrimary)
                 }
                 Spacer()
-                HStack(spacing: 6) {
-                    if !appState.isAccessibilityTrusted {
-                        Button {
-                            AccessibilityBridge.openAccessibilitySettings()
-                        } label: {
-                            Image(systemName: "hand.raised")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(SieveTheme.warning)
-                                .padding(6)
-                                .background(Circle().fill(SieveTheme.warningSoft))
-                        }
-                        .buttonStyle(.plain)
-                        .help("アクセシビリティ権限")
-                    }
+                if !appState.isAccessibilityTrusted {
                     Button {
-                        appState.activeUnlockTarget = UnlockSheetTarget(rule: nil)
+                        AccessibilityBridge.openAccessibilitySettings()
                     } label: {
-                        Image(systemName: appState.primaryActiveOverride != nil ? "lock.open" : "lock")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(appState.primaryActiveOverride != nil ? SieveTheme.warning : SieveTheme.textSecondary)
+                        Image(systemName: "hand.raised")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(SieveTheme.warning)
                             .padding(6)
-                            .background(
-                                Circle()
-                                    .fill(appState.primaryActiveOverride != nil ? SieveTheme.warningSoft : SieveTheme.railBackground)
-                            )
+                            .background(Circle().fill(SieveTheme.warningSoft))
                     }
                     .buttonStyle(.plain)
-                    .help("一時解除")
+                    .help("アクセシビリティ権限")
                 }
             }
             .padding(.horizontal, 18)

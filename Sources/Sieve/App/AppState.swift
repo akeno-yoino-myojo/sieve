@@ -291,8 +291,9 @@ public final class AppState {
             return .badRequest(message: "解除時間が不正です")
         }
 
-        let isGlobal = (request.scope?.lowercased() == "all")
-        let ruleId: UUID? = isGlobal ? nil : request.ruleId.flatMap { UUID(uuidString: $0) }
+        guard let ruleId = request.ruleId.flatMap({ UUID(uuidString: $0) }) else {
+            return .badRequest(message: "対象ルールが指定されていません")
+        }
         let resetHour = database.loadSettings().dailyResetHour
         let expiresAt = duration.expirationDate(from: Date(), resetHour: resetHour)
         let override = TemporaryOverride(ruleId: ruleId, expiresAt: expiresAt)
@@ -480,5 +481,5 @@ public struct PasswordPromptRequest: Identifiable {
 
 public struct UnlockSheetTarget: Identifiable {
     public let id = UUID()
-    public let rule: BlockRule?
+    public let rule: BlockRule
 }

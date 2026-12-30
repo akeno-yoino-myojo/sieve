@@ -100,7 +100,7 @@
     }
     .actions-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
       margin-bottom: 20px;
     }
@@ -174,11 +174,6 @@
       color: var(--accent);
       font-weight: 600;
     }
-    .scope-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
     input[type="password"] {
       width: 100%;
       border: 1px solid var(--border);
@@ -233,7 +228,6 @@
 
     <div class="actions-row">
       <button type="button" id="backBtn">前のページへ戻る</button>
-      <a class="btn" href="about:blank">安全なページへ</a>
     </div>
 
     <div class="divider"></div>
@@ -257,14 +251,6 @@
       </div>
 
       <div>
-        <label>適用範囲</label>
-        <div class="scope-row" id="scopeGroup">
-          <button type="button" class="dur-btn active" data-scope="rule">このルールのみ</button>
-          <button type="button" class="dur-btn" data-scope="all">すべての制限</button>
-        </div>
-      </div>
-
-      <div>
         <label for="password">一時解除パスワード</label>
         <input type="password" id="password" placeholder="パスワードを入力" autocomplete="off" required />
       </div>
@@ -276,7 +262,6 @@
 
   <script>
     let selectedDuration = "5m";
-    let selectedScope = "rule";
 
     document.getElementById("backBtn").addEventListener("click", () => {
       if (window.history.length > 2) {
@@ -305,14 +290,6 @@
       });
     });
 
-    document.querySelectorAll("#scopeGroup .dur-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#scopeGroup .dur-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedScope = btn.dataset.scope;
-      });
-    });
-
     panel.addEventListener("submit", async (e) => {
       e.preventDefault();
       const statusMsg = document.getElementById("statusMsg");
@@ -332,7 +309,6 @@
             token: document.getElementById("csrfToken").value,
             ruleId: document.getElementById("ruleId").value,
             duration: selectedDuration,
-            scope: selectedScope,
             password: document.getElementById("password").value,
             url: document.getElementById("targetUrl").value
           })
