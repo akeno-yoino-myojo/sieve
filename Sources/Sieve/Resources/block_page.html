@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sieve — アクセス制限</title>
+  <style>
+    :root {
+      --bg: #F5F6F8;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --accent: #0B8BEE;
+      --accent-soft: #E6F3FE;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --border: rgba(0, 0, 0, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .url-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      word-break: break-all;
+      margin-bottom: 18px;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .meta-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meta-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .meta-value {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button, a.btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover, a.btn:hover { background: var(--bg); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      width: 100%;
+    }
+    .btn-primary:hover { background: #097AD4; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+    .unlock-toggle {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .unlock-panel {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .unlock-panel.hidden { display: none; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .durations {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .dur-btn {
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .dur-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .scope-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    input[type="password"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="password"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .error {
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px;
+    }
+    .success {
+      font-size: 12px;
+      color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="5" y1="12" x2="19" y2="12" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="8" y1="18" x2="16" y2="18" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="9" cy="6" r="1.7" fill="#0B8BEE"/>
+        <circle cx="15" cy="12" r="1.7" fill="#111827"/>
+        <circle cx="12" cy="18" r="1.7" fill="#0B8BEE"/>
+      </svg>
+      <span class="brand-name">Sieve</span>
+    </div>
+
+    <div class="badge">{{REASON}}</div>
+    <h1>{{RULE_NAME}}</h1>
+    <div class="url-box">{{DISPLAY_URL}}</div>
+
+    <div class="meta">
+      <div class="meta-item">
+        <div class="meta-label">対象パターン</div>
+        <div class="meta-value">{{RULE_PATTERN}}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">次回利用可能</div>
+        <div class="meta-value">{{NEXT_AVAILABLE}}</div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="button" id="backBtn">前のページへ戻る</button>
+      <a class="btn" href="about:blank">安全なページへ</a>
+    </div>
+
+    <div class="divider"></div>
+
+    <button type="button" class="unlock-toggle" id="toggleUnlock">一時解除する</button>
+
+    <form id="unlockForm" class="unlock-panel hidden">
+      <input type="hidden" id="csrfToken" value="{{CSRF_TOKEN}}" />
+      <input type="hidden" id="ruleId" value="{{RULE_ID}}" />
+      <input type="hidden" id="targetUrl" value="{{TARGET_URL_ATTR}}" />
+
+      <div>
+        <label>解除時間</label>
+        <div class="durations" id="durationGroup">
+          <button type="button" class="dur-btn active" data-value="5m">5分</button>
+          <button type="button" class="dur-btn" data-value="15m">15分</button>
+          <button type="button" class="dur-btn" data-value="30m">30分</button>
+          <button type="button" class="dur-btn" data-value="60m">60分</button>
+          <button type="button" class="dur-btn" data-value="today">本日中</button>
+        </div>
+      </div>
+
+      <div>
+        <label>適用範囲</label>
+        <div class="scope-row" id="scopeGroup">
+          <button type="button" class="dur-btn active" data-scope="rule">このルールのみ</button>
+          <button type="button" class="dur-btn" data-scope="all">すべての制限</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="password">一時解除パスワード</label>
+        <input type="password" id="password" placeholder="パスワードを入力" autocomplete="off" required />
+      </div>
+
+      <div class="error" id="statusMsg"></div>
+      <button type="submit" class="btn-primary" id="submitBtn">解除して開く</button>
+    </form>
+  </main>
+
+  <script>
+    let selectedDuration = "5m";
+    let selectedScope = "rule";
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      if (window.history.length > 2) {
+        window.history.go(-2);
+      } else if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = "about:blank";
+      }
+    });
+
+    const toggleBtn = document.getElementById("toggleUnlock");
+    const panel = document.getElementById("unlockForm");
+    toggleBtn.addEventListener("click", () => {
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        document.getElementById("password").focus();
+      }
+    });
+
+    document.querySelectorAll("#durationGroup .dur-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#durationGroup .dur-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDuration = btn.dataset.value;
+      });
+    });
+
+    document.querySelectorAll("#scopeGroup .dur-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#scopeGroup .dur-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedScope = btn.dataset.scope;
+      });
+    });
+
+    panel.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusMsg = document.getElementById("statusMsg");
+      const submitBtn = document.getElementById("submitBtn");
+      statusMsg.className = "error";
+      statusMsg.textContent = "";
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/unlock", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Sieve-CSRF": document.getElementById("csrfToken").value
+          },
+          body: JSON.stringify({
+            token: document.getElementById("csrfToken").value,
+            ruleId: document.getElementById("ruleId").value,
+            duration: selectedDuration,
+            scope: selectedScope,
+            password: document.getElementById("password").value,
+            url: document.getElementById("targetUrl").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          statusMsg.textContent = data.error || "解除に失敗しました";
+          submitBtn.disabled = false;
+          return;
+        }
+        statusMsg.className = "success";
+        statusMsg.textContent = "一時解除しました。移動しています…";
+        window.location.href = data.redirectUrl || "about:blank";
+      } catch (err) {
+        statusMsg.textContent = "通信エラーが発生しました";
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

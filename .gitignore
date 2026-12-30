@@ -1,0 +1,26 @@
+# SwiftPM
+.build/
+.swiftpm/
+Packages/
+Package.resolved
+
+# Build & Release artifacts
+build/
+dist/
+*.app
+*.zip
+*.dSYM.zip
+*.dSYM
+
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Xcode / Editors
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+.vscode/
+.idea/
