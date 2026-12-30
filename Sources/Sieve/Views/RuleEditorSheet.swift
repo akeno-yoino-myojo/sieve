@@ -13,19 +13,22 @@ public struct RuleEditorSheet: View {
     @State private var action: RuleAction
     @State private var limitMode: LimitMode
     @State private var limitMinutes: Int
+    @State private var limitMinutesText: String
     @State private var hourlyWindowMode: HourlyWindowMode
     @State private var validationError: String?
 
     public init(appState: AppState, existingRule: BlockRule?) {
         self.appState = appState
         self.existingRule = existingRule
+        let initialMinutes = existingRule?.limitMinutes ?? 15
         _name = State(initialValue: existingRule?.name ?? "")
         _pattern = State(initialValue: existingRule?.pattern ?? "")
         _includeSubdomains = State(initialValue: existingRule?.includeSubdomains ?? true)
         _isEnabled = State(initialValue: existingRule?.isEnabled ?? true)
         _action = State(initialValue: existingRule?.action ?? .block)
         _limitMode = State(initialValue: existingRule?.limitMode ?? .daily)
-        _limitMinutes = State(initialValue: existingRule?.limitMinutes ?? 15)
+        _limitMinutes = State(initialValue: initialMinutes)
+        _limitMinutesText = State(initialValue: String(initialMinutes))
         _hourlyWindowMode = State(initialValue: existingRule?.hourlyWindowMode ?? .rolling60m)
     }
 
@@ -122,15 +125,36 @@ public struct RuleEditorSheet: View {
 
                         field("上限分数（0 = 常時ブロック）") {
                             HStack(spacing: 10) {
-                                TextField("15", value: $limitMinutes, format: .number)
+                                TextField("0〜1440", text: $limitMinutesText)
                                     .textFieldStyle(.roundedBorder)
                                     .frame(width: 80)
                                     .font(.system(size: 13).monospacedDigit())
-                                Stepper("", value: $limitMinutes, in: 0...1440, step: 5)
+                                    .onChange(of: limitMinutesText) { _, newValue in
+                                        let filtered = newValue.filter { $0.isASCII && $0.isNumber }
+                                        if filtered != newValue {
+                                            limitMinutesText = filtered
+                                            return
+                                        }
+                                        if let parsed = Int(filtered) {
+                                            let clamped = min(1440, max(0, parsed))
+                                            limitMinutes = clamped
+                                            if clamped != parsed {
+                                                limitMinutesText = String(clamped)
+                                            }
+                                        }
+                                    }
+                                Stepper("", value: Binding(
+                                    get: { limitMinutes },
+                                    set: { newValue in
+                                        let clamped = min(1440, max(0, newValue))
+                                        limitMinutes = clamped
+                                        limitMinutesText = String(clamped)
+                                    }
+                                ), in: 0...1440, step: 1)
                                     .labelsHidden()
-                                Text(limitMinutes == 0 ? "常時ブロック" : "\(limitMinutes)分")
+                                Text(limitMinutes == 0 && limitMinutesText == "0" ? "常時ブロック" : "\(limitMinutes)分")
                                     .font(.system(size: 12).monospacedDigit())
-                                    .foregroundStyle(limitMinutes == 0 ? SieveTheme.danger : SieveTheme.textSecondary)
+                                    .foregroundStyle(limitMinutes == 0 && limitMinutesText == "0" ? SieveTheme.danger : SieveTheme.textSecondary)
                             }
                         }
                     }
@@ -195,6 +219,20 @@ public struct RuleEditorSheet: View {
             return
         }
 
+        let resolvedLimitMinutes: Int
+        if action == .block {
+            let trimmedMinutes = limitMinutesText.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedMinutes.isEmpty,
+                  let parsed = Int(trimmedMinutes),
+                  (0...1440).contains(parsed) else {
+                validationError = "0〜1440の整数（分）を入力してください"
+                return
+            }
+            resolvedLimitMinutes = parsed
+        } else {
+            resolvedLimitMinutes = 0
+        }
+
         let newRule = BlockRule(
             id: existingRule?.id ?? UUID(),
             name: trimmedName,
@@ -203,7 +241,7 @@ public struct RuleEditorSheet: View {
             isEnabled: isEnabled,
             action: action,
             limitMode: limitMode,
-            limitMinutes: max(0, limitMinutes),
+            limitMinutes: resolvedLimitMinutes,
             hourlyWindowMode: hourlyWindowMode,
             createdAt: existingRule?.createdAt ?? Date(),
             updatedAt: Date()
