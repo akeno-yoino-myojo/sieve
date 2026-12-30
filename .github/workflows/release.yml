@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build .app bundle and archive
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          chmod +x scripts/build.sh scripts/release.sh
+          ./scripts/build.sh --no-install
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent build/Sieve.app "dist/Sieve-v${APP_VERSION}-arm64.zip"
+          shasum -a 256 "dist/Sieve-v${APP_VERSION}-arm64.zip" > "dist/Sieve-v${APP_VERSION}-arm64.zip.sha256"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Sieve-v${{ steps.version.outputs.version }}-arm64.zip
+            dist/Sieve-v${{ steps.version.outputs.version }}-arm64.zip.sha256
+          generate_release_notes: true
